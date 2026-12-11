@@ -21,24 +21,41 @@
 
 /* ---------------------------------------------------------------------
  * 1) CORES ESCOLHIDAS NO PAINEL (valores padrão)
- *    Os "-foreground" são a cor do texto em cima de cada cor; o painel
- *    calcula automaticamente para sempre ficar legível.
+ *    O site público troca as variáveis --brand-* pelas cores do banco
+ *    (ver lib/theme/css.ts). Os "-foreground" são a cor do texto em cima
+ *    de cada cor; o sistema calcula automaticamente para ficar legível.
  * ------------------------------------------------------------------- */
 :root {
-  --background: #ffffff; /* fundo */
-  --foreground: #1c1917; /* texto */
-  --primary: #1c1917; /* principal */
-  --primary-foreground: #fafaf9;
-  --secondary: #e7e5e4; /* secundária */
-  --secondary-foreground: #1c1917;
-  --highlight: #b45309; /* destaque: selos, estrelas, números */
-  --highlight-foreground: #ffffff;
-  --header: #ffffff; /* fundo do cabeçalho */
-  --header-foreground: #1c1917;
-  --footer: #1c1917; /* fundo do rodapé */
-  --footer-foreground: #fafaf9;
-  --button: #1c1917; /* botões do site */
-  --button-foreground: #fafaf9;
+  --brand-background: #ffffff; /* fundo */
+  --brand-foreground: #1c1917; /* texto */
+  --brand-primary: #1c1917; /* principal */
+  --brand-primary-foreground: #fafaf9;
+  --brand-secondary: #e7e5e4; /* secundária */
+  --brand-secondary-foreground: #1c1917;
+  --brand-highlight: #b45309; /* destaque: selos, estrelas, números */
+  --brand-highlight-foreground: #ffffff;
+  --brand-header: #ffffff; /* fundo do cabeçalho */
+  --brand-header-foreground: #1c1917;
+  --brand-footer: #1c1917; /* fundo do rodapé */
+  --brand-footer-foreground: #fafaf9;
+  --brand-button: #1c1917; /* botões do site */
+  --brand-button-foreground: #fafaf9;
+
+  /* Cores em uso (dentro de seções coloridas elas são trocadas, ver item 2) */
+  --background: var(--brand-background);
+  --foreground: var(--brand-foreground);
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  --secondary: var(--brand-secondary);
+  --secondary-foreground: var(--brand-secondary-foreground);
+  --highlight: var(--brand-highlight);
+  --highlight-foreground: var(--brand-highlight-foreground);
+  --header: var(--brand-header);
+  --header-foreground: var(--brand-header-foreground);
+  --footer: var(--brand-footer);
+  --footer-foreground: var(--brand-footer-foreground);
+  --button: var(--brand-button);
+  --button-foreground: var(--brand-button-foreground);
 
   /* Cores de aviso (fixas, servem para qualquer tema) */
   --destructive: #dc2626;
@@ -64,11 +81,37 @@
 }
 
 /* ---------------------------------------------------------------------
- * 2) CORES DERIVADAS AUTOMATICAMENTE
- *    Calculadas a partir de fundo, texto e cor principal: o dono da
- *    empresa não precisa escolher. Também são recalculadas dentro de
- *    qualquer elemento com [data-surface] (seções com cor de fundo própria).
+ * 2) SEÇÕES COLORIDAS + CORES DERIVADAS AUTOMATICAMENTE
+ *    Uma seção com fundo "principal", "secundária" ou "escuro" troca as
+ *    cores em uso para o texto e os botões continuarem legíveis.
+ *    Bordas, fundos suaves e textos secundários são calculados a partir
+ *    do fundo e do texto: o dono da empresa não precisa escolher.
  * ------------------------------------------------------------------- */
+[data-surface="secondary"] {
+  --background: var(--brand-secondary);
+  --foreground: var(--brand-secondary-foreground);
+}
+
+[data-surface="primary"] {
+  --background: var(--brand-primary);
+  --foreground: var(--brand-primary-foreground);
+  --primary: var(--brand-primary-foreground);
+  --primary-foreground: var(--brand-primary);
+  --highlight: var(--brand-primary-foreground);
+  --highlight-foreground: var(--brand-primary);
+  --button: var(--brand-primary-foreground);
+  --button-foreground: var(--brand-primary);
+}
+
+[data-surface="dark"] {
+  --background: var(--brand-footer);
+  --foreground: var(--brand-footer-foreground);
+  --primary: var(--brand-footer-foreground);
+  --primary-foreground: var(--brand-footer);
+  --button: var(--brand-footer-foreground);
+  --button-foreground: var(--brand-footer);
+}
+
 :root,
 [data-surface] {
   --card: var(--background);
