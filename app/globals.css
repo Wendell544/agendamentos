@@ -16,6 +16,9 @@
 /* Modo escuro: ligado pela classe "dark" no <html> (definida pelo tema). */
 @custom-variant dark (&:is(.dark *));
 
+/* Botões "só contorno": ligado por data-button-style="outline" no <html>. */
+@custom-variant outline-buttons (&:where([data-button-style="outline"] *));
+
 /* ---------------------------------------------------------------------
  * 1) CORES ESCOLHIDAS NO PAINEL (valores padrão)
  *    Os "-foreground" são a cor do texto em cima de cada cor; o painel
@@ -45,8 +48,10 @@
   --warning: #b45309;
   --warning-foreground: #ffffff;
 
-  /* Cantos: 0 = retos, 0.5rem = levemente arredondados, 1rem = bem arredondados */
+  /* Cantos: 0 = retos, 0.625rem = levemente arredondados, 1rem = bem arredondados */
   --radius: 0.625rem;
+  /* Cantos dos botões do site (9999px = formato de pílula) */
+  --button-radius: 0.5rem;
 
   /* Fontes: o tema troca pelas fontes do Google escolhidas no painel */
   --theme-font-body:
@@ -179,6 +184,15 @@
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
+}
+
+/*
+ * Site público: todos os botões seguem o formato escolhido no tema
+ * (retos, levemente arredondados ou pílula). Fica fora de @layer de
+ * propósito, para valer mais que as classes rounded-* dos componentes.
+ */
+[data-site] [data-slot="button"] {
+  border-radius: var(--button-radius);
 }
 
 /* Rolagem suave para âncoras, só para quem não pediu "reduzir movimento" */

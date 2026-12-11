@@ -8,8 +8,12 @@ type RemotePattern = NonNullable<
  * Libera as fotos do Supabase Storage no componente <Image> do Next.js.
  * Cada cliente tem o seu próprio projeto Supabase, então aceitamos qualquer
  * endereço "*.supabase.co" e também um domínio próprio do Supabase, se houver.
+ * Também funciona com o Supabase rodando no computador (localhost).
  */
-function supabaseImagePatterns(): RemotePattern[] {
+function supabaseImages(): {
+  patterns: RemotePattern[];
+  isLocal: boolean;
+} {
   const patterns: RemotePattern[] = [
     {
       protocol: "https",
@@ -17,15 +21,18 @@ function supabaseImagePatterns(): RemotePattern[] {
       pathname: "/storage/v1/object/public/**",
     },
   ];
+  let isLocal = false;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (supabaseUrl) {
     try {
-      const { hostname } = new URL(supabaseUrl);
-      if (!hostname.endsWith(".supabase.co")) {
+      const { protocol, hostname, port } = new URL(supabaseUrl);
+      isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+      if (isLocal || !hostname.endsWith(".supabase.co")) {
         patterns.push({
-          protocol: "https",
+          protocol: protocol === "http:" ? "http" : "https",
           hostname,
+          port,
           pathname: "/storage/v1/object/public/**",
         });
       }
@@ -34,13 +41,17 @@ function supabaseImagePatterns(): RemotePattern[] {
     }
   }
 
-  return patterns;
+  return { patterns, isLocal };
 }
+
+const supabase = supabaseImages();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    remotePatterns: supabaseImagePatterns(),
+    remotePatterns: supabase.patterns,
+    // Só liga quando o Supabase está no próprio computador (desenvolvimento).
+    dangerouslyAllowLocalIP: supabase.isLocal,
     // Cada foto enviada ganha um endereço novo e nunca muda,
     // então a versão otimizada pode ficar guardada por 31 dias.
     minimumCacheTTL: 60 * 60 * 24 * 31,
