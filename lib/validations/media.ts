@@ -23,3 +23,9 @@ export const mediaAltSchema = z.object({
   alt: z.string().trim().max(300, "Use no máximo 300 caracteres."),
 });
 export type MediaAltValues = z.infer<typeof mediaAltSchema>;
+
+/** Troca o arquivo de uma foto (ex.: depois de recortar), mantendo o mesmo id. */
+export const replaceMediaSchema = newMediaSchema.pick({ path: true, width: true, height: true, size: true, mimeType: true }).extend({
+  id: z.guid(),
+});
+export type ReplaceMediaValues = z.input<typeof replaceMediaSchema>;

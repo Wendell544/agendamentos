@@ -9,7 +9,7 @@
  */
 import imageCompression from "browser-image-compression";
 
-import { createMediaRecord } from "@/app/admin/(painel)/fotos/actions";
+import { createMediaRecord, replaceMediaFile } from "@/app/admin/(painel)/fotos/actions";
 import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES, MEDIA_BUCKET, type MediaRecord } from "@/lib/media";
 import { createClient } from "@/lib/supabase/client";
 
@@ -98,6 +98,12 @@ function storageErrorMessage(message: string): string {
   return "Não foi possível enviar a foto. Verifique a internet e tente de novo.";
 }
 
+function newPath(mimeType: AcceptedType): string {
+  const now = new Date();
+  const folder = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return `${folder}/${randomId()}.${EXTENSIONS[mimeType]}`;
+}
+
 /** Otimiza, envia e registra uma foto. Retorna a foto já na biblioteca. */
 export async function uploadImage(file: Blob, options: { name?: string; alt?: string } = {}): Promise<MediaRecord> {
   const { blob, mimeType } = await optimizeImage(file);
@@ -106,9 +112,7 @@ export async function uploadImage(file: Blob, options: { name?: string; alt?: st
   }
 
   const { width, height } = await readDimensions(blob);
-  const now = new Date();
-  const folder = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const path = `${folder}/${randomId()}.${EXTENSIONS[mimeType]}`;
+  const path = newPath(mimeType);
   const name = (options.name ?? (file instanceof File ? file.name : "foto")).slice(0, 200);
 
   const supabase = createClient();
@@ -132,6 +136,30 @@ export async function uploadImage(file: Blob, options: { name?: string; alt?: st
   if (!result.ok || !result.data) {
     await supabase.storage.from(MEDIA_BUCKET).remove([path]);
     throw new UploadError(result.ok ? "Não foi possível registrar a foto." : result.error);
+  }
+  return result.data;
+}
+
+/** Envia a versão recortada de uma foto e troca o arquivo, mantendo o mesmo id. */
+export async function replaceImageFile(mediaId: string, blob: Blob): Promise<MediaRecord> {
+  if (!isAcceptedType(blob.type)) throw new UploadError("Formato de imagem não aceito.");
+  if (blob.size > MAX_UPLOAD_BYTES) throw new UploadError("A foto recortada ficou maior que 5 MB.");
+  const mimeType = blob.type;
+  const { width, height } = await readDimensions(blob);
+  const path = newPath(mimeType);
+
+  const supabase = createClient();
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, blob, {
+    contentType: mimeType,
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (error) throw new UploadError(storageErrorMessage(error.message));
+
+  const result = await replaceMediaFile({ id: mediaId, path, width, height, size: blob.size, mimeType });
+  if (!result.ok || !result.data) {
+    await supabase.storage.from(MEDIA_BUCKET).remove([path]);
+    throw new UploadError(result.ok ? "Não foi possível salvar a foto recortada." : result.error);
   }
   return result.data;
 }

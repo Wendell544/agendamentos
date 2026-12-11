@@ -12,7 +12,14 @@ import { friendlyDbError } from "@/lib/admin/errors";
 import { revalidateSite } from "@/lib/admin/revalidate";
 import { authorize } from "@/lib/admin/session";
 import { MEDIA_BUCKET, MEDIA_RECORD_COLUMNS, mediaPublicUrl, toMediaRecord, type MediaRecord } from "@/lib/media";
-import { mediaAltSchema, newMediaSchema, type MediaAltValues, type NewMediaValues } from "@/lib/validations/media";
+import {
+  mediaAltSchema,
+  newMediaSchema,
+  replaceMediaSchema,
+  type MediaAltValues,
+  type NewMediaValues,
+  type ReplaceMediaValues,
+} from "@/lib/validations/media";
 
 export async function createMediaRecord(values: NewMediaValues): Promise<ActionResult<MediaRecord>> {
   const auth = await authorize();
@@ -108,4 +115,49 @@ export async function deleteUnusedMedia(): Promise<ActionResult<{ deleted: numbe
 
   if (unused.length === 0) return success("Nenhuma foto sem uso. Está tudo organizado!", { deleted: 0 });
   return deleteMedia(unused);
+}
+
+/**
+ * Troca o arquivo de uma foto (usado ao recortar). O id continua o mesmo,
+ * então a foto recortada aparece em todos os lugares onde já era usada.
+ */
+export async function replaceMediaFile(values: ReplaceMediaValues): Promise<ActionResult<MediaRecord>> {
+  const auth = await authorize();
+  if ("error" in auth) return failure(auth.error);
+
+  const parsed = replaceMediaSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error);
+  const media = parsed.data;
+  const { supabase } = auth;
+
+  const { data: current, error: readError } = await supabase
+    .from("media")
+    .select("path")
+    .eq("id", media.id)
+    .maybeSingle();
+  if (readError) return failure(friendlyDbError(readError));
+  if (!current) return failure("Esta foto não existe mais na biblioteca.");
+
+  const { data, error } = await supabase
+    .from("media")
+    .update({
+      path: media.path,
+      url: mediaPublicUrl(media.path),
+      width: media.width,
+      height: media.height,
+      size: media.size,
+      mime_type: media.mimeType,
+    })
+    .eq("id", media.id)
+    .select(MEDIA_RECORD_COLUMNS)
+    .single();
+  if (error) return failure(friendlyDbError(error, "Não foi possível salvar a foto recortada."));
+
+  // O arquivo antigo não é mais usado.
+  if (current.path !== media.path) {
+    await supabase.storage.from(MEDIA_BUCKET).remove([current.path]);
+  }
+
+  revalidateSite();
+  return success("Foto recortada e salva!", toMediaRecord(data));
 }
