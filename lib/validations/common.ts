@@ -57,4 +57,4 @@ export function requiredText(max: number, message: string) {
 }
 
 /** Identificador (uuid) opcional, como o de uma foto. */
-export const optionalIdSchema = z.uuid().nullable();
+export const optionalIdSchema = z.guid().nullable();

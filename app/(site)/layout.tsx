@@ -9,6 +9,7 @@ import type { Metadata, Viewport } from "next";
 
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { ThemePreviewListener } from "@/components/site/theme-preview-listener";
 import { WhatsappFloat } from "@/components/site/whatsapp-float";
 import { Toaster } from "@/components/ui/sonner";
 import { getMediaMap, getSettings, getTheme } from "@/lib/data/site";
@@ -103,6 +104,7 @@ export default async function SiteLayout({
         <SiteFooter />
         <WhatsappFloat />
         <Toaster position="top-center" theme={theme.mode} richColors />
+        <ThemePreviewListener />
       </body>
     </html>
   );
