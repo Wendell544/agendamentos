@@ -56,6 +56,12 @@ export const PAGE_TEXT_FIELDS = [
   },
   { key: "not_found_title", label: "Página não encontrada: título", help: "", multiline: false },
   { key: "not_found_message", label: "Página não encontrada: texto", help: "", multiline: true },
+  {
+    key: "customer_contact_message",
+    label: "Painel: mensagem ao chamar um cliente no WhatsApp",
+    help: "Use {nome}, {servico}, {data} e {hora}.",
+    multiline: true,
+  },
 ] as const;
 
 export type PageTextKey = (typeof PAGE_TEXT_FIELDS)[number]["key"];
@@ -78,6 +84,8 @@ export const DEFAULT_PAGE_TEXTS: PageTexts = {
   product_whatsapp_message: "Olá! Tenho interesse em: {produto} ({preco}).\n{link}",
   not_found_title: "Página não encontrada",
   not_found_message: "O endereço que você procurou não existe ou foi removido.",
+  customer_contact_message:
+    "Olá, {nome}! Tudo bem? Estamos falando sobre o seu agendamento de {servico} no dia {data} às {hora}.",
 };
 
 /* --------------------------------- Rodapé --------------------------------- */
