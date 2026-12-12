@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { customerErrorMessage } from "@/lib/booking/errors";
 import { APPOINTMENT_STATUS, isAppointmentStatus } from "@/lib/booking/status";
 import { capitalize, formatClock, formatLongDate, formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
@@ -91,7 +92,7 @@ export function LookupForm({ initialCode, timezone, whatsapp, showProfessional }
     });
     setCancelling(false);
     if (error) {
-      toast.error(error.message || "Não foi possível cancelar.");
+      toast.error(customerErrorMessage(error, "Não foi possível cancelar agora. Verifique sua internet e tente de novo."));
       return;
     }
     setAppointment(data as Appointment);

@@ -7,11 +7,28 @@ export function onlyDigits(value: string | null | undefined): string {
 }
 
 /**
+ * Só os números do telefone, sem os zeros do começo: o 0 da operadora
+ * (011 99999-9999) ou o 00 de ligação internacional. Nenhum DDD começa com 0.
+ */
+export function phoneDigits(value: string | null | undefined): string {
+  return onlyDigits(value).replace(/^0+/, "");
+}
+
+/**
+ * DDD + número (até 11 números), mesmo que a pessoa escreva ou cole o número
+ * com o código do Brasil: +55 (11) 99999-9999 → 11999999999.
+ */
+export function nationalPhoneDigits(value: string | null | undefined): string {
+  const digits = phoneDigits(value);
+  return (digits.length > 11 && digits.startsWith("55") ? digits.slice(2) : digits).slice(0, 11);
+}
+
+/**
  * Número no formato internacional usado pelo WhatsApp.
  * Números brasileiros sem o 55 (10 ou 11 dígitos) ganham o 55.
  */
 export function toWhatsappNumber(phone: string | null | undefined): string {
-  const digits = onlyDigits(phone);
+  const digits = phoneDigits(phone);
   if (digits.length === 10 || digits.length === 11) return `55${digits}`;
   return digits;
 }

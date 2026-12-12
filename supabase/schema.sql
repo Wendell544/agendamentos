@@ -57,11 +57,13 @@ language sql
 immutable
 set search_path = ''
 as $$
+  -- Só os números, sem os zeros do começo (0 da operadora ou 00 internacional;
+  -- nenhum DDD começa com 0). DDD + número sem o 55 ganha o 55.
   select case
     when length(d) in (10, 11) then '55' || d
     else d
   end
-  from (select regexp_replace(coalesce(p_phone, ''), '\D', '', 'g') as d) as x;
+  from (select ltrim(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), '0') as d) as x;
 $$;
 
 -- Código curto e legível do agendamento (ex.: K7QM2X).
@@ -968,6 +970,10 @@ begin
     raise exception 'A observação pode ter no máximo 500 caracteres.';
   end if;
 
+  -- Um pedido por vez para o mesmo telefone: sem isso, vários cliques ao mesmo
+  -- tempo passariam juntos pela conferência abaixo e furariam o limite.
+  perform pg_advisory_xact_lock(hashtext('agendamentos.telefone'), hashtext(v_phone));
+
   -- Proteção contra abuso: no máximo 3 agendamentos futuros em aberto por telefone
   if (
     select count(*) from public.appointments a
@@ -996,6 +1002,13 @@ begin
   loop
     v_tried := true;
     begin
+      -- Um pedido por vez em cada agenda: pedidos simultâneos esperam a vez em
+      -- vez de travarem um ao outro (deadlock). Se este falhar, a trava é
+      -- liberada e tentamos o próximo profissional.
+      perform pg_advisory_xact_lock(
+        hashtext('agendamentos.agenda'),
+        hashtext(coalesce(v_pro.pro_id::text, 'empresa'))
+      );
       insert into public.appointments (
         item_id, professional_id, item_name, price,
         customer_name, customer_phone, customer_email, notes,
@@ -1010,11 +1023,13 @@ begin
       returning * into v_appt;
       exit;
     exception
-      when exclusion_violation then
+      when exclusion_violation or deadlock_detected then
         v_appt := null;
     end;
   end loop;
 
+  -- O site reconhece estas duas frases (lib/booking/errors.ts) e leva o
+  -- cliente de volta à lista de horários: ao mudar o texto, mude lá também.
   if v_appt.id is null then
     if v_tried then
       raise exception 'Esse horário acabou de ser reservado por outra pessoa. Por favor, escolha outro.';

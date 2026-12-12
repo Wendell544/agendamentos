@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { customerErrorMessage, isSlotTakenMessage } from "@/lib/booking/errors";
 import { capitalize, formatClock, formatLongDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import type { CustomerFormValues } from "@/lib/validations/booking";
@@ -191,10 +192,14 @@ export function BookingWizard({
     setSubmitting(false);
 
     if (error) {
-      const message = error.message || "Não foi possível concluir o agendamento. Tente novamente.";
+      const message = customerErrorMessage(
+        error,
+        "Não foi possível confirmar agora. Verifique sua internet e tente de novo.",
+      );
       toast.error(message);
-      // Alguém pegou o horário antes: volta para escolher outro.
-      if (message.includes("não está mais disponível")) {
+      // Alguém pegou o horário antes (ou no mesmo instante): volta para a
+      // lista de horários, já atualizada, para escolher outro.
+      if (isSlotTakenMessage(message)) {
         setSlot(null);
         setSlotsVersion((version) => version + 1);
         setStep("horario");

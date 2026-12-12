@@ -1,13 +1,18 @@
 // components/booking/phone-input.tsx
 "use client";
 
-/** Campo de telefone que formata enquanto digita: (11) 99999-9999 */
+/**
+ * Campo de telefone que formata enquanto digita: (11) 99999-9999.
+ * Aceita o número digitado ou colado com +55 ou com o 0 da operadora
+ * (+55 11 99999-9999, 011 99999-9999): fica só o DDD + número.
+ */
 import type { ComponentProps } from "react";
 
 import { Input } from "@/components/ui/input";
+import { nationalPhoneDigits } from "@/lib/whatsapp";
 
 export function maskPhone(value: string): string {
-  const digits = value.replace(/\D/g, "").slice(0, 11);
+  const digits = nationalPhoneDigits(value);
   if (digits.length <= 2) return digits.length ? `(${digits}` : "";
   if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
   if (digits.length <= 10) {

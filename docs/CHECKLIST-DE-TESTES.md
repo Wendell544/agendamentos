@@ -89,7 +89,11 @@ atualização grande. Marque cada item com **[x]** quando conferir.
 - [ ] O **intervalo entre atendimentos** é respeitado.
 - [ ] Um horário reservado some para o próximo cliente.
 - [ ] Em **dois navegadores**, tente reservar o mesmo horário ao mesmo tempo:
-      só um consegue, o outro recebe uma mensagem pedindo outro horário.
+      só um consegue, o outro recebe uma mensagem pedindo outro horário e
+      volta para a lista de horários, já sem o horário ocupado.
+- [ ] No campo **WhatsApp**, digite ou cole o número com +55 ou com 0 na
+      frente (ex.: `+55 11 99999-8888`, `011 99999-8888`): o campo mostra
+      `(11) 99999-8888`.
 - [ ] Um profissional que **não faz** o serviço não aparece para ele.
 - [ ] Com **confirmação automática** ligada, o agendamento já nasce
       “Confirmado”; desligada, nasce “Pendente”.

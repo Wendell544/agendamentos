@@ -488,8 +488,9 @@ git push
 
 A Vercel publica a nova versão sozinha. Se a atualização mexeu no banco
 (arquivo `supabase/schema.sql`), rode o `schema.sql` de novo no **SQL
-Editor** do Supabase daquele cliente: ele só acrescenta o que falta e não
-apaga nada.
+Editor** do Supabase daquele cliente: ele atualiza as regras do banco e
+acrescenta o que falta, sem apagar nenhum dado (agendamentos, catálogo,
+textos e fotos continuam lá).
 
 > Se o repositório do cliente foi criado pelo **Import repository**, baixe-o
 > no computador com `git clone` e, dentro da pasta dele, rode uma única vez

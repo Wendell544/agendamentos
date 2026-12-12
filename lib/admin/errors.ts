@@ -18,6 +18,9 @@ export function friendlyDbError(error: DbError, fallback = "Não foi possível s
       return "Este registro está ligado a outro cadastro e não pode ser alterado assim.";
     case "23P01":
       return "Esse horário já está ocupado. Escolha outro horário.";
+    case "40P01":
+      // Duas pessoas mexeram no mesmo horário no mesmo instante.
+      return "Outra pessoa estava marcando esse mesmo horário agora. Atualize a agenda e tente de novo.";
     case "23514":
       return "Algum valor está fora do permitido. Confira os campos.";
     case "22P02":
