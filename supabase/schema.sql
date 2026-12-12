@@ -1488,14 +1488,18 @@ insert into public.settings (
     "my_booking_subtitle": "Digite o código que você recebeu e o seu WhatsApp para ver ou cancelar o agendamento.",
     "product_whatsapp_message": "Olá! Tenho interesse em: {produto} ({preco}).\n{link}",
     "not_found_title": "Página não encontrada",
-    "not_found_message": "O endereço que você procurou não existe ou foi removido."
+    "not_found_message": "O endereço que você procurou não existe ou foi removido.",
+    "customer_contact_message": "Olá, {nome}! Tudo bem? Estamos falando sobre o seu agendamento de {servico} no dia {data} às {hora}."
   }',
   '{
     "about": "Atendimento de qualidade, com hora marcada e sem complicação.",
     "show_contact": true,
     "show_social": true,
     "show_hours": true,
-    "copyright": "© {ano} {empresa}. Todos os direitos reservados."
+    "copyright": "© {ano} {empresa}. Todos os direitos reservados.",
+    "links_title": "Links",
+    "contact_title": "Contato",
+    "hours_title": "Horários"
   }'
 )
 on conflict (singleton) do nothing;

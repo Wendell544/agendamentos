@@ -1,7 +1,7 @@
 // lib/sections/fallback.ts
 /**
- * Página inicial PADRÃO, usada só quando o banco ainda não tem nenhuma
- * seção (ex.: Supabase não configurado). Monta as seções com o conteúdo
+ * Página inicial PADRÃO, usada só quando o banco não está disponível
+ * (ex.: Supabase ainda não configurado). Monta as seções com o conteúdo
  * padrão do registro.
  */
 import "server-only";

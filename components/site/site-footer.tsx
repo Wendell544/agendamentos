@@ -71,7 +71,7 @@ export async function SiteFooter() {
 
         {links.length > 0 ? (
           <nav aria-label="Links do rodapé">
-            <FooterTitle>Links</FooterTitle>
+            {footer.links_title ? <FooterTitle>{footer.links_title}</FooterTitle> : null}
             <ul className="flex flex-col gap-2.5 text-sm">
               {links.map((link) => (
                 <li key={link.id}>
@@ -90,7 +90,7 @@ export async function SiteFooter() {
 
         {showContact ? (
           <div>
-            <FooterTitle>Contato</FooterTitle>
+            {footer.contact_title ? <FooterTitle>{footer.contact_title}</FooterTitle> : null}
             <ul className="flex flex-col gap-3 text-sm">
               {whatsapp ? (
                 <li>
@@ -150,7 +150,7 @@ export async function SiteFooter() {
 
         {showHours ? (
           <div>
-            <FooterTitle>Horários</FooterTitle>
+            {footer.hours_title ? <FooterTitle>{footer.hours_title}</FooterTitle> : null}
             <ul className="flex flex-col gap-2 text-sm">
               {hourLines.map((line) => (
                 <li key={line.days} className="flex items-start gap-2.5">

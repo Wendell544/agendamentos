@@ -46,7 +46,7 @@ import { TestimonialsSection, type TestimonialsContent } from "@/components/sect
 import type { SectionComponentProps } from "@/components/sections/types";
 
 import { DEFAULT_SECTION_STYLE } from "./content";
-import type { SectionContent, SectionField, SectionStyle, SectionTypeInfo } from "./types";
+import type { SectionContent, SectionDataSource, SectionField, SectionStyle, SectionTypeInfo } from "./types";
 
 /* ------------------------------ Definição ------------------------------ */
 
@@ -54,6 +54,8 @@ export type SectionDefinition = {
   label: string;
   description: string;
   icon: LucideIcon;
+  /** Telas do painel onde ficam os dados que a seção mostra (atalhos no editor). */
+  dataSources: SectionDataSource[];
   fields: SectionField[];
   defaultContent: SectionContent;
   defaultStyle: SectionStyle;
@@ -64,14 +66,16 @@ function defineSection<C extends SectionContent>(definition: {
   label: string;
   description: string;
   icon: LucideIcon;
+  dataSources?: SectionDataSource[];
   fields: SectionField[];
   defaultContent: C;
   defaultStyle?: Partial<SectionStyle>;
   component: (props: SectionComponentProps<C>) => ReactNode | Promise<ReactNode>;
 }): SectionDefinition {
-  const { component: Component, defaultStyle, ...rest } = definition;
+  const { component: Component, defaultStyle, dataSources, ...rest } = definition;
   return {
     ...rest,
+    dataSources: dataSources ?? [],
     defaultStyle: { ...DEFAULT_SECTION_STYLE, ...defaultStyle },
     render: (props) => <Component {...props} content={props.content as C} />,
   };
@@ -195,6 +199,7 @@ export const SECTION_REGISTRY = {
     label: "Categorias",
     description: "Atalhos para as categorias do catálogo.",
     icon: Tags,
+    dataSources: [{ label: "Categorias do catálogo", href: "/admin/catalogo/categorias" }],
     fields: [
       eyebrowField,
       titleField,
@@ -215,6 +220,7 @@ export const SECTION_REGISTRY = {
     label: "Itens em destaque",
     description: "Os serviços e produtos marcados como “destaque” no Catálogo.",
     icon: Star,
+    dataSources: [{ label: "Catálogo", href: "/admin/catalogo" }],
     fields: [
       eyebrowField,
       titleField,
@@ -260,8 +266,9 @@ export const SECTION_REGISTRY = {
 
   testimonials: defineSection<TestimonialsContent>({
     label: "Depoimentos",
-    description: "Opiniões de clientes (cadastradas na tela Depoimentos).",
+    description: "Opiniões de clientes (cadastradas na tela Depoimentos e perguntas).",
     icon: Quote,
+    dataSources: [{ label: "Depoimentos", href: "/admin/depoimentos" }],
     fields: [titleField, subtitleField],
     defaultContent: {
       title: "O que dizem nossos clientes",
@@ -275,6 +282,7 @@ export const SECTION_REGISTRY = {
     label: "Equipe",
     description: "Profissionais com foto, cargo e botão para agendar.",
     icon: Users,
+    dataSources: [{ label: "Equipe", href: "/admin/equipe" }],
     fields: [
       titleField,
       subtitleField,
@@ -293,8 +301,9 @@ export const SECTION_REGISTRY = {
 
   faq: defineSection<FaqContent>({
     label: "Perguntas frequentes",
-    description: "Perguntas e respostas que abrem e fecham (cadastradas na tela Perguntas).",
+    description: "Perguntas e respostas que abrem e fecham (cadastradas na tela Depoimentos e perguntas).",
     icon: CircleHelp,
+    dataSources: [{ label: "Perguntas frequentes", href: "/admin/depoimentos?aba=perguntas" }],
     fields: [titleField, subtitleField],
     defaultContent: {
       title: "Perguntas frequentes",
@@ -360,6 +369,10 @@ export const SECTION_REGISTRY = {
     label: "Mapa, endereço e horários",
     description: "Mapa do Google, endereço e horário de funcionamento.",
     icon: MapPin,
+    dataSources: [
+      { label: "Endereço e mapa (Configurações)", href: "/admin/configuracoes" },
+      { label: "Horários", href: "/admin/horarios" },
+    ],
     fields: [
       titleField,
       subtitleField,
@@ -384,6 +397,7 @@ export const SECTION_REGISTRY = {
     label: "Contato",
     description: "WhatsApp, telefone, e-mail, endereço e redes sociais.",
     icon: Contact,
+    dataSources: [{ label: "Contatos e redes sociais (Configurações)", href: "/admin/configuracoes" }],
     fields: [
       titleField,
       subtitleField,
@@ -424,6 +438,7 @@ export function getSectionTypes(): (SectionTypeInfo & { icon: ReactNode })[] {
       fields: definition.fields,
       defaultContent: definition.defaultContent,
       defaultStyle: definition.defaultStyle,
+      dataSources: definition.dataSources,
       icon: <Icon className="size-5" aria-hidden="true" />,
     };
   });

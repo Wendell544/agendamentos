@@ -3,13 +3,12 @@
 
 /** Cores do site: paletas prontas + cada cor ajustável. */
 import { TriangleAlert } from "lucide-react";
-import { useId, useState } from "react";
 
+import { ColorInput } from "@/components/admin/color-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Input } from "@/components/ui/input";
-import { contrastRatio, normalizeHex } from "@/lib/theme/colors";
+import { contrastRatio } from "@/lib/theme/colors";
 import { COLOR_PALETTES, THEME_COLOR_LABELS } from "@/lib/theme/defaults";
-import { THEME_COLOR_KEYS, type ThemeColorKey, type ThemeColors } from "@/lib/theme/types";
+import { THEME_COLOR_KEYS, type ThemeColors } from "@/lib/theme/types";
 
 type ColorEditorProps = {
   colors: ThemeColors;
@@ -65,7 +64,8 @@ export function ColorEditor({ colors, onChange }: ColorEditorProps) {
           {THEME_COLOR_KEYS.map((key) => (
             <li key={key} className="p-3">
               <ColorInput
-                colorKey={key}
+                label={THEME_COLOR_LABELS[key].label}
+                help={THEME_COLOR_LABELS[key].help}
                 value={colors[key]}
                 onChange={(value) => onChange({ ...colors, [key]: value })}
               />
@@ -76,74 +76,6 @@ export function ColorEditor({ colors, onChange }: ColorEditorProps) {
           A cor dos textos em cima de cada cor (botões, rodapé...) é escolhida sozinha para ficar legível.
         </p>
       </section>
-    </div>
-  );
-}
-
-function ColorInput({
-  colorKey,
-  value,
-  onChange,
-}: {
-  colorKey: ThemeColorKey;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
-  const info = THEME_COLOR_LABELS[colorKey];
-  const [text, setText] = useState(value);
-  const [previous, setPrevious] = useState(value);
-  // Se a cor mudar por fora (paleta, tema pronto), atualiza o campo de texto.
-  if (value !== previous) {
-    setPrevious(value);
-    setText(value);
-  }
-
-  return (
-    <div className="flex items-center gap-3">
-      <label className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-md border shadow-xs" style={{ backgroundColor: value }}>
-        <span className="sr-only">Escolher {info.label.toLowerCase()}</span>
-        <input
-          type="color"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="absolute inset-0 size-full cursor-pointer opacity-0"
-        />
-      </label>
-      <div className="min-w-0 flex-1">
-        <label htmlFor={id} className="block text-sm font-medium">
-          {info.label}
-        </label>
-        <p className="truncate text-xs text-muted-foreground">{info.help}</p>
-      </div>
-      <Input
-        id={id}
-        value={text}
-        onChange={(event) => {
-          const next = event.target.value;
-          setText(next);
-          // Aplica enquanto digita só quando o código está completo (#RRGGBB).
-          if (/^#?[0-9a-fA-F]{6}$/.test(next.trim())) {
-            const hex = normalizeHex(next) ?? value;
-            setPrevious(hex);
-            onChange(hex);
-          }
-        }}
-        onBlur={() => {
-          const hex = normalizeHex(text);
-          if (hex && hex !== value) {
-            setPrevious(hex);
-            setText(hex);
-            onChange(hex);
-          } else {
-            setText(value);
-          }
-        }}
-        maxLength={7}
-        spellCheck={false}
-        className="w-24 font-mono text-sm uppercase"
-        aria-label={`${info.label} (código da cor)`}
-      />
     </div>
   );
 }

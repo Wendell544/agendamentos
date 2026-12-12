@@ -37,3 +37,23 @@ export function resolveHref(
   }
   return value;
 }
+
+/** Destino sugerido no painel (páginas do site e seções da página inicial). */
+export type LinkTarget = { label: string; href: string; group: "page" | "section" };
+
+/** Explica em palavras para onde o link leva (aparece abaixo do campo no painel). */
+export function describeHref(href: string, targets: LinkTarget[] = []): string {
+  const value = href.trim();
+  if (!value) return "";
+  if (value === WHATSAPP_HREF) return "Abre uma conversa no WhatsApp da empresa.";
+  const known = targets.find((target) => target.href === value);
+  if (known) {
+    return known.group === "section" ? `Rola até a seção “${known.label}”.` : `Abre a página “${known.label}”.`;
+  }
+  if (/^\/?#/.test(value)) return "Rola até uma seção da página inicial.";
+  if (/^mailto:/i.test(value)) return "Abre o programa de e-mail do visitante.";
+  if (/^tel:/i.test(value)) return "Liga para o número informado (no celular).";
+  if (/^https?:\/\//i.test(value)) return "Abre outro site.";
+  if (value.startsWith("/")) return "Abre uma página deste site.";
+  return "";
+}

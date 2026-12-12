@@ -132,6 +132,9 @@ export type SectionRecord = {
   style: SectionStyle;
 };
 
+/** Tela do painel onde ficam os dados mostrados pela seção. */
+export type SectionDataSource = { label: string; href: string };
+
 /** Informações de um tipo de seção que o painel precisa (sem componentes). */
 export type SectionTypeInfo = {
   type: string;
@@ -140,4 +143,5 @@ export type SectionTypeInfo = {
   fields: SectionField[];
   defaultContent: SectionContent;
   defaultStyle: SectionStyle;
+  dataSources: SectionDataSource[];
 };

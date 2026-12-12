@@ -1,5 +1,9 @@
 // lib/data/sections.ts
-/** Seções ativas de uma página (por enquanto, a página inicial "home"). */
+/**
+ * Seções ativas de uma página (por enquanto, a página inicial "home").
+ * Devolve null quando o banco não está disponível (Supabase não
+ * configurado ou fora do ar): aí o site usa o modelo padrão.
+ */
 import "server-only";
 
 import { cache } from "react";
@@ -9,9 +13,9 @@ import type { SectionContent, SectionRecord } from "@/lib/sections/types";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const getPageSections = cache(
-  async (page: string): Promise<SectionRecord[]> => {
+  async (page: string): Promise<SectionRecord[] | null> => {
     const supabase = createPublicClient();
-    if (!supabase) return [];
+    if (!supabase) return null;
 
     const { data, error } = await supabase
       .from("sections")
@@ -22,7 +26,7 @@ export const getPageSections = cache(
 
     if (error) {
       console.error("[site] Erro ao carregar seções:", error.message);
-      return [];
+      return null;
     }
     return data.map((section) => ({
       id: section.id,

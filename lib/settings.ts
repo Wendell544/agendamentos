@@ -96,6 +96,10 @@ export type FooterSettings = {
   show_social: boolean;
   show_hours: boolean;
   copyright: string;
+  /** Títulos das colunas do rodapé */
+  links_title: string;
+  contact_title: string;
+  hours_title: string;
 };
 
 export const DEFAULT_FOOTER: FooterSettings = {
@@ -104,6 +108,9 @@ export const DEFAULT_FOOTER: FooterSettings = {
   show_social: true,
   show_hours: true,
   copyright: "© {ano} {empresa}. Todos os direitos reservados.",
+  links_title: "Links",
+  contact_title: "Contato",
+  hours_title: "Horários",
 };
 
 /* ------------------------------ Configurações ----------------------------- */
@@ -180,6 +187,9 @@ export function normalizeFooter(value: Json | undefined): FooterSettings {
     show_social: bool("show_social", DEFAULT_FOOTER.show_social),
     show_hours: bool("show_hours", DEFAULT_FOOTER.show_hours),
     copyright: text("copyright", DEFAULT_FOOTER.copyright),
+    links_title: text("links_title", DEFAULT_FOOTER.links_title),
+    contact_title: text("contact_title", DEFAULT_FOOTER.contact_title),
+    hours_title: text("hours_title", DEFAULT_FOOTER.hours_title),
   };
 }
 

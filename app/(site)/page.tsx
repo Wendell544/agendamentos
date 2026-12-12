@@ -2,7 +2,8 @@
 /**
  * PÁGINA INICIAL
  * Montada com as seções ativas cadastradas em "Páginas e seções" no painel,
- * na ordem escolhida pelo dono. Se o banco estiver vazio, usa um modelo padrão.
+ * na ordem escolhida pelo dono. Se o banco não estiver disponível, usa um
+ * modelo padrão.
  */
 import type { Metadata } from "next";
 
@@ -20,7 +21,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <RenderSections sections={sections.length > 0 ? sections : fallbackHomeSections()} />
+      <RenderSections sections={sections ?? fallbackHomeSections()} />
       <LocalBusinessJsonLd />
     </>
   );
