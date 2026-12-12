@@ -20,8 +20,10 @@ atualização grande. Marque cada item com **[x]** quando conferir.
 - [ ] O `supabase/schema.sql` rodou sem erro no SQL Editor (rodar uma segunda
       vez também não dá erro).
 - [ ] O usuário do dono foi criado e está na tabela `admins` como `owner`.
-- [ ] As 4 variáveis estão na Vercel e o último deploy terminou sem erro.
-- [ ] `NEXT_PUBLIC_SITE_URL` está com o endereço certo, sem barra no final.
+- [ ] As 3 variáveis do Supabase estão na Vercel, com os nomes exatos, e o
+      último deploy terminou sem erro.
+- [ ] Com domínio próprio: `NEXT_PUBLIC_SITE_URL` está na Vercel com o
+      endereço certo, sem barra no final.
 - [ ] No Supabase: cadastro público desligado, **Site URL** e **Redirect
       URLs** certos, modelos de e-mail salvos e SMTP configurado (se for
       usar convites e “esqueci minha senha”).

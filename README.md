@@ -101,9 +101,19 @@ sites de clientes):
 - Um editor de código, como o [VS Code](https://code.visualstudio.com)
   (opcional)
 
-> O código-modelo deve estar na branch **`main`** do repositório modelo.
-> Se você recebeu as mudanças em outra branch, junte-a na `main` primeiro
-> (no GitHub: **Pull requests → New pull request → Merge**).
+> **O código-modelo precisa estar na branch `main`** do repositório modelo:
+> é dela que os comandos deste guia copiam o site.
+>
+> - **Se o repositório ainda não tem a branch `main`:** no GitHub, abra o
+>   repositório, clique no seletor de branch (o botão com o nome da branch,
+>   acima da lista de arquivos), digite `main` e clique em
+>   **Create branch main from ...**. Depois vá em
+>   **Settings → General → Default branch**, clique no botão de trocar
+>   (⇄), escolha `main`, clique em **Update** e confirme.
+> - **Se a `main` já existe e as mudanças vieram em outra branch:** abra
+>   **Pull requests → New pull request**, escolha a outra branch em
+>   **compare**, clique em **Create pull request** e depois em
+>   **Merge pull request**.
 
 ---
 
@@ -241,19 +251,42 @@ está diferente do cadastrado). Esse usuário agora é o **dono** do site.
 
 ### 5.5 Copiar as chaves
 
-Você vai precisar de 3 informações do Supabase. Clique no botão **Connect**
-no topo do projeto ou vá em **Project Settings**:
+O site precisa de **3 valores** do Supabase. Abra o Bloco de Notas e vá
+colando cada um lá, ao lado do nome da variável: você vai usá-los na Vercel
+([passo 4](#7-passo-4-publicar-na-vercel)). No fim, feche o Bloco de Notas
+**sem salvar**.
 
-| Variável                        | Onde achar                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | **Data API → Project URL** (ex.: `https://abcd1234.supabase.co`)           |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **API Keys → Publishable key** (`sb_publishable_...`) ou a antiga **anon** |
-| `SUPABASE_SERVICE_ROLE_KEY`     | **API Keys → Secret key** (`sb_secret_...`) ou a antiga **service_role**   |
+No Supabase, clique em **Project Settings** (ícone de engrenagem, no fim do
+menu da esquerda):
+
+| Nome da variável                | Onde achar                                           | Como é o valor                             |
+| ------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | **Data API → Project URL**                           | `https://abcdefghijklmnopqrst.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **API Keys → Publishable key**                       | começa com `sb_publishable_`               |
+| `SUPABASE_SERVICE_ROLE_KEY`     | **API Keys → Secret keys** (clique no olho para ver) | começa com `sb_secret_`                    |
+
+Cuidados:
+
+- Use o **botão de copiar** ao lado de cada valor: assim não sobra espaço
+  nem falta letra. A URL termina em `.supabase.co`, **sem barra** no final.
+- O nome da variável é sempre o da tabela. A **Publishable key** vai mesmo
+  em `NEXT_PUBLIC_SUPABASE_ANON_KEY` (ela é a substituta da antiga “anon”).
+- Se aparecer a aba **Legacy API Keys**, as chaves antigas também
+  funcionam: a **anon public** no lugar da Publishable key e a
+  **service_role** no lugar da Secret key. Elas são bem longas e começam
+  com `eyJ`.
+- Se não aparecer nenhuma **Secret key**, crie uma ali mesmo (dê um nome
+  qualquer, como `site`).
+- O botão **Connect** do Supabase mostra esses valores com **outros nomes**
+  de variável. Se usar ele, copie só os valores.
+
+A 4ª variável, `NEXT_PUBLIC_SITE_URL`, é o endereço do site. Ela não vem do
+Supabase e só é preciso cadastrá-la quando o site tiver domínio próprio
+([passo 5](#8-passo-5-domínio-próprio)).
 
 > 🔒 A **Secret key** dá acesso total ao banco. Ela só é usada no servidor
-> (para adicionar pessoas na tela Usuários) e **nunca** pode ir para o
-> navegador, para o GitHub ou para mensagens. Veja a
-> [seção 13](#13-segurança-o-que-nunca-fazer).
+> (na tela Usuários do painel) e **nunca** pode ir para o navegador, para o
+> GitHub ou para mensagens. Veja a [seção 13](#13-segurança-o-que-nunca-fazer).
 
 ---
 
@@ -294,29 +327,49 @@ Para parar, aperte **Ctrl + C** no terminal.
 3. Em **Import Git Repository**, encontre o repositório do cliente e clique
    em **Import**. Se ele não aparecer, clique em
    **Adjust GitHub App Permissions** e libere o acesso a ele.
-4. **Framework Preset** já vem como **Next.js**. Não mude nada em Build.
-5. Abra **Environment Variables** e cadastre as 4 variáveis, uma por vez
-   (**Key** = nome, **Value** = valor):
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `NEXT_PUBLIC_SITE_URL` (por enquanto, deixe em branco ou use o endereço
-     `https://NOME-DO-PROJETO.vercel.app` que a Vercel mostra)
-6. Clique em **Deploy** e espere 1 a 3 minutos.
-7. Quando terminar, clique em **Continue to Dashboard** e copie o endereço
-   do site (ex.: `https://site-barbearia-joao.vercel.app`).
+4. Na tela **Configure Project**:
+   - **Project Name:** vira o endereço provisório do site (ex.:
+     `barbearia-joao` → `https://barbearia-joao.vercel.app`).
+   - **Framework Preset** já vem como **Next.js**. Não mude nada em
+     **Root Directory** nem em **Build and Output Settings**.
+5. Abra **Environment Variables** e cadastre as 3 variáveis da
+   [seção 5.5](#55-copiar-as-chaves), uma por linha. Em **Key** vai o nome
+   e em **Value** o valor que você copiou:
 
-Agora acerte os endereços:
+   | Key                             | Value (exemplo)                            |
+   | ------------------------------- | ------------------------------------------ |
+   | `NEXT_PUBLIC_SUPABASE_URL`      | `https://abcdefghijklmnopqrst.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_...`                       |
+   | `SUPABASE_SERVICE_ROLE_KEY`     | `sb_secret_...`                            |
 
-1. Na Vercel: **Settings → Environment Variables** → edite
-   `NEXT_PUBLIC_SITE_URL` com o endereço do site, **sem barra no final**.
-2. Publique de novo para valer: **Deployments** → no deploy mais recente,
-   clique em **⋯ → Redeploy**.
-3. No Supabase: **Authentication → URL Configuration** → coloque o mesmo
-   endereço em **Site URL** e adicione
-   `https://ENDERECO-DO-SITE/admin/redefinir-senha` em **Redirect URLs**.
+   Confira se cada nome ficou **exatamente igual** (letras maiúsculas,
+   sublinhados e nenhum espaço). Atalho: dá para colar as 3 linhas de uma
+   vez no primeiro campo **Key**, no formato `NOME=valor`, que a Vercel
+   separa sozinha.
+6. Clique em **Deploy** e espere de 1 a 3 minutos.
+7. Na tela de parabéns, clique em **Continue to Dashboard**. O endereço do
+   site aparece em **Domains** (ex.: `https://barbearia-joao.vercel.app`).
 
-> Sempre que mudar uma variável na Vercel, faça um **Redeploy**: as
+Agora informe ao Supabase o endereço do site. Sem isso, os e-mails de nova
+senha e de convite apontam para o lugar errado:
+
+1. No Supabase, abra **Authentication → URL Configuration**.
+2. Em **Site URL**, coloque o endereço do site, **sem barra no final**, e
+   clique em **Save**.
+3. Em **Redirect URLs**, clique em **Add URL**, coloque o endereço com
+   `/admin/redefinir-senha` no fim (ex.:
+   `https://barbearia-joao.vercel.app/admin/redefinir-senha`) e salve.
+
+Pronto: o site está no ar. Para testar, abra o endereço do site e depois o
+painel, colocando `/admin` no final (ex.:
+`https://barbearia-joao.vercel.app/admin`). Entre com o e-mail e a senha do
+dono.
+
+> Não precisa cadastrar `NEXT_PUBLIC_SITE_URL` agora: sem ela, o site usa
+> sozinho o endereço da Vercel. Ela só é necessária com domínio próprio.
+>
+> Sempre que mudar uma variável na Vercel, faça um **Redeploy**
+> (**Deployments** → no deploy mais recente, **⋯ → Redeploy**): as
 > variáveis só passam a valer em uma publicação nova.
 >
 > Cada `git push` na branch `main` do repositório do cliente publica o site
@@ -338,9 +391,12 @@ Agora acerte os endereços:
 4. Espere a Vercel mostrar **Valid Configuration** (de alguns minutos até
    algumas horas). O cadeado (HTTPS) é ativado sozinho.
 5. Atualize os endereços para o domínio novo:
-   - Vercel: `NEXT_PUBLIC_SITE_URL=https://www.empresa.com.br` e
-     **Redeploy**.
-   - Supabase: **URL Configuration** → **Site URL** e **Redirect URLs** com
+   - Vercel: **Settings → Environment Variables** → cadastre a variável
+     `NEXT_PUBLIC_SITE_URL` com o valor `https://www.empresa.com.br` (sem
+     barra no final) e salve. Depois, **Deployments** → no deploy mais
+     recente, **⋯ → Redeploy**.
+   - Supabase: **Authentication → URL Configuration** → em **Site URL**
+     coloque `https://www.empresa.com.br` e, em **Redirect URLs**, adicione
      `https://www.empresa.com.br/admin/redefinir-senha`.
 6. (Opcional) Cadastre o site no
    [Google Search Console](https://search.google.com/search-console) e envie
@@ -429,9 +485,18 @@ apaga nada.
 ## 12. Problemas comuns
 
 **O site mostra “Falta configurar o Supabase”.**
-As variáveis não foram encontradas. No computador, confira o `.env.local`
-(e reinicie o `npm run dev`). Na Vercel, confira em **Settings → Environment
-Variables** e faça um **Redeploy**.
+As variáveis não foram encontradas. Confira se os nomes estão exatamente
+iguais aos da [seção 5.5](#55-copiar-as-chaves). No computador, confira o
+`.env.local` (e reinicie o `npm run dev`). Na Vercel, confira em
+**Settings → Environment Variables** e faça um **Redeploy**.
+
+**O login não funciona mesmo com a senha certa.**
+Confira se o usuário existe em **Authentication → Users** no Supabase deste
+cliente. Se existir, provavelmente uma chave foi copiada errada (faltando
+letra, com espaço ou de outro projeto). Copie os valores de novo
+([seção 5.5](#55-copiar-as-chaves)), corrija na Vercel em
+**Settings → Environment Variables** e faça um **Redeploy**. Se em **Logs**,
+no projeto da Vercel, aparecer “Invalid API key”, o problema é esse.
 
 **No login aparece “Este usuário não tem acesso ao painel”.**
 O usuário existe, mas não está na tabela `admins`. Rode o comando do
