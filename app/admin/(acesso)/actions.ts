@@ -5,13 +5,13 @@
  * Ações de acesso ao painel: entrar, sair e pedir link de nova senha.
  * Rodam no servidor; os cookies de login são gravados aqui.
  */
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { failure, fromZodError, success, type ActionResult } from "@/lib/admin/action";
 import { friendlyAuthError } from "@/lib/admin/errors";
+import { currentOrigin } from "@/lib/admin/origin";
 import { safeAdminRedirect } from "@/lib/admin/redirect";
-import { getSiteUrl, isSupabaseConfigured } from "@/lib/env";
+import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import {
   forgotPasswordSchema,
@@ -53,20 +53,6 @@ export async function signOut() {
     await supabase.auth.signOut({ scope: "local" });
   }
   redirect("/admin/login?saiu=1");
-}
-
-/** Endereço do site que a pessoa está usando (para o link do e-mail). */
-async function currentOrigin(): Promise<string> {
-  const origin = (await headers()).get("origin");
-  if (origin) {
-    try {
-      const url = new URL(origin);
-      if (url.protocol === "https:" || url.protocol === "http:") return url.origin;
-    } catch {
-      // usa o endereço configurado
-    }
-  }
-  return getSiteUrl();
 }
 
 export async function requestPasswordReset(values: ForgotPasswordValues): Promise<ActionResult> {

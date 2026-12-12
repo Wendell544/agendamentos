@@ -59,7 +59,6 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   const today = todayInZone(timezone);
   const todayRange = dayRange(today, timezone);
   const weekRange = dayRange(weekStartDay(today), timezone, 7);
-  const now = new Date().toISOString();
 
   const [todayList, weekCount, pendingCount, upcoming, customers, items, categories, media, hours] =
     await Promise.all([
@@ -85,7 +84,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
             .from("appointments")
             .select("id", { count: "exact", head: true })
             .eq("status", "pendente")
-            .gte("starts_at", now)
+            .gte("starts_at", todayRange.start.toISOString())
         : null,
       services
         ? supabase
