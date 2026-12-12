@@ -239,15 +239,23 @@ No menu **Authentication**:
 2. Preencha o **e-mail** e uma **senha** para o dono, marque
    **Auto Confirm User** e clique em **Create user**.
 3. Volte ao **SQL Editor**, abra uma **New query**, cole o comando abaixo
-   trocando pelo e-mail do dono e clique em **Run**:
+   trocando `dono@empresa.com.br` pelo e-mail do item 2 (mantenha as aspas
+   simples) e clique em **Run**:
 
 ```sql
-insert into admins (user_id, role)
-select id, 'owner' from auth.users where email = 'dono@empresa.com.br';
+insert into public.admins (user_id, role)
+select id, 'owner' from auth.users
+where lower(email) = lower('dono@empresa.com.br')
+on conflict (user_id) do update set role = 'owner'
+returning email, role;
 ```
 
-Deve aparecer **Success. 1 row affected** (se aparecer `0 rows`, o e-mail
-está diferente do cadastrado). Esse usuário agora é o **dono** do site.
+Deu certo se aparecer embaixo uma tabela com o e-mail e a palavra
+**owner**: esse usuário agora é o **dono** do site. Se aparecer
+**No rows returned**, nenhum usuário tem esse e-mail: confira se o usuário
+foi criado neste mesmo projeto do Supabase e se o e-mail está igual ao da
+lista em **Authentication → Users**. Pode rodar o comando quantas vezes
+precisar.
 
 ### 5.5 Copiar as chaves
 
@@ -516,8 +524,19 @@ letra, com espaço ou de outro projeto). Copie os valores de novo
 no projeto da Vercel, aparecer “Invalid API key”, o problema é esse.
 
 **No login aparece “Este usuário não tem acesso ao painel”.**
-O usuário existe, mas não está na tabela `admins`. Rode o comando do
-[passo 5.4](#54-criar-o-usuário-do-dono) com o e-mail certo.
+O e-mail e a senha estão certos (então as variáveis do Supabase estão
+funcionando), mas esse usuário não está na tabela `admins`. Para conferir,
+rode no **SQL Editor**:
+
+```sql
+select u.email, a.role as acesso
+from auth.users u
+left join public.admins a on a.user_id = u.id;
+```
+
+Se a coluna **acesso** do seu e-mail estiver vazia (`NULL`), rode o comando
+do [passo 5.4](#54-criar-o-usuário-do-dono) com o e-mail exatamente como
+aparece nessa lista. Depois é só entrar de novo (não precisa de Redeploy).
 
 **Esqueci a senha do dono e o e-mail não chega.**
 Confira o spam e o [passo 5.3](#53-configurar-o-login-do-painel) (SMTP). Dá
