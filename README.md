@@ -336,16 +336,27 @@ Para parar, aperte **Ctrl + C** no terminal.
    [seção 5.5](#55-copiar-as-chaves), uma por linha. Em **Key** vai o nome
    e em **Value** o valor que você copiou:
 
-   | Key                             | Value (exemplo)                            |
-   | ------------------------------- | ------------------------------------------ |
-   | `NEXT_PUBLIC_SUPABASE_URL`      | `https://abcdefghijklmnopqrst.supabase.co` |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_...`                       |
-   | `SUPABASE_SERVICE_ROLE_KEY`     | `sb_secret_...`                            |
+   | Key                             | Value (exemplo)                            | Tipo (se a Vercel perguntar) |
+   | ------------------------------- | ------------------------------------------ | ---------------------------- |
+   | `NEXT_PUBLIC_SUPABASE_URL`      | `https://abcdefghijklmnopqrst.supabase.co` | **Config**                   |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_...`                       | **Config**                   |
+   | `SUPABASE_SERVICE_ROLE_KEY`     | `sb_secret_...`                            | secreta (**Sensitive**)      |
 
    Confira se cada nome ficou **exatamente igual** (letras maiúsculas,
    sublinhados e nenhum espaço). Atalho: dá para colar as 3 linhas de uma
    vez no primeiro campo **Key**, no formato `NOME=valor`, que a Vercel
    separa sozinha.
+
+   > Se a Vercel mostrar em vermelho **“Remova o prefixo do framework
+   > público…”**, **não** apague o `NEXT_PUBLIC_`: mude o tipo da variável
+   > para **Config**. As duas que começam com `NEXT_PUBLIC_` são públicas de
+   > propósito (quem protege os dados são as regras de segurança do banco).
+   > Esse aviso só seria um problema de verdade na chave secreta, que nunca
+   > leva `NEXT_PUBLIC_` no nome.
+   >
+   > Deixe marcada a opção **Habilitar acesso a Variáveis de Ambiente do
+   > Sistema** (*Automatically expose System Environment Variables*): o site
+   > usa essas variáveis para descobrir o próprio endereço.
 6. Clique em **Deploy** e espere de 1 a 3 minutos.
 7. Na tela de parabéns, clique em **Continue to Dashboard**. O endereço do
    site aparece em **Domains** (ex.: `https://barbearia-joao.vercel.app`).
@@ -369,8 +380,9 @@ dono.
 > sozinho o endereço da Vercel. Ela só é necessária com domínio próprio.
 >
 > Sempre que mudar uma variável na Vercel, faça um **Redeploy**
-> (**Deployments** → no deploy mais recente, **⋯ → Redeploy**): as
-> variáveis só passam a valer em uma publicação nova.
+> (**Deployments**, ou **Implantações** com a Vercel em português → no
+> deploy mais recente, **⋯ → Redeploy**): as variáveis só passam a valer
+> em uma publicação nova.
 >
 > Cada `git push` na branch `main` do repositório do cliente publica o site
 > de novo automaticamente.
@@ -489,6 +501,11 @@ As variáveis não foram encontradas. Confira se os nomes estão exatamente
 iguais aos da [seção 5.5](#55-copiar-as-chaves). No computador, confira o
 `.env.local` (e reinicie o `npm run dev`). Na Vercel, confira em
 **Settings → Environment Variables** e faça um **Redeploy**.
+
+**A Vercel mostra “Remova o prefixo do framework público…”.**
+Nas variáveis que começam com `NEXT_PUBLIC_`, mude o tipo para **Config**
+(veja o aviso no [passo 4](#7-passo-4-publicar-na-vercel), item 5). Não
+apague o prefixo: sem ele o site não acha a variável.
 
 **O login não funciona mesmo com a senha certa.**
 Confira se o usuário existe em **Authentication → Users** no Supabase deste
