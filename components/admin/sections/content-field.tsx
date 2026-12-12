@@ -7,14 +7,12 @@
  * Tipos: texto, texto longo, botão (link), foto, várias fotos, opções,
  * número, liga/desliga e lista de itens.
  */
-import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 
 import { HrefInput } from "@/components/admin/href-input";
 import { MediaField } from "@/components/admin/media/media-field";
-import { MediaImage } from "@/components/admin/media/media-image";
-import { MediaPickerDialog } from "@/components/admin/media/media-picker-dialog";
-import { SortableList } from "@/components/admin/sortable-list";
+import { MediaGalleryField } from "@/components/admin/media/media-gallery-field";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -294,74 +292,21 @@ function ImagesInput({
   onChange: (value: string[]) => void;
   ctx: EditorContext;
 }) {
-  const [open, setOpen] = useState(false);
   const ids = Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
-  const max = field.max ?? 24;
-  const full = ids.length >= max;
-  const items = ids.map((id) => ({ id, media: ctx.media[id] ?? null }));
+  // Fotos apagadas da biblioteca somem da lista.
+  const items = ids.map((id) => ctx.media[id]).filter((item): item is MediaItem => Boolean(item));
 
   return (
-    <FieldSet>
-      <FieldLegend variant="label">{field.label}</FieldLegend>
-      <FieldDescription>
-        {field.help ? `${field.help} ` : ""}
-        {ids.length} de {max} fotos. Arraste para mudar a ordem.
-      </FieldDescription>
-      {items.length > 0 ? (
-        <SortableList
-          items={items}
-          layout="grid"
-          itemName="a foto"
-          onReorder={(next) => onChange(next.map((item) => item.id))}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-          renderItem={(item, handle, index) => (
-            <div className="group relative overflow-hidden rounded-lg border bg-muted">
-              <div className="aspect-square">
-                {item.media ? (
-                  <MediaImage src={item.media.url} alt={item.media.alt} className="size-full object-cover" />
-                ) : (
-                  <div className="flex size-full items-center justify-center p-2 text-center text-xs text-muted-foreground">
-                    Foto apagada da biblioteca
-                  </div>
-                )}
-              </div>
-              <div className="absolute inset-x-0 top-0 flex items-center justify-between p-1">
-                <span className="rounded-md bg-background/90 shadow-sm">{handle}</span>
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="secondary"
-                  className="bg-background/90 shadow-sm"
-                  aria-label={`Tirar a foto ${index + 1} da seção`}
-                  onClick={() => onChange(ids.filter((id) => id !== item.id))}
-                >
-                  <X />
-                </Button>
-              </div>
-            </div>
-          )}
-        />
-      ) : null}
-      <div>
-        <Button type="button" variant="outline" onClick={() => setOpen(true)} disabled={full}>
-          <ImagePlus />
-          {full ? "Limite de fotos atingido" : "Adicionar fotos"}
-        </Button>
-      </div>
-      <MediaPickerDialog
-        open={open}
-        onOpenChange={setOpen}
-        multiple
-        onSelect={(records) => {
-          ctx.registerMedia(records);
-          const next = [...ids];
-          for (const record of records) {
-            if (!next.includes(record.id) && next.length < max) next.push(record.id);
-          }
-          onChange(next);
-        }}
-      />
-    </FieldSet>
+    <MediaGalleryField
+      label={field.label}
+      description={field.help}
+      value={items}
+      max={field.max ?? 24}
+      onChange={(next) => {
+        ctx.registerMedia(next);
+        onChange(next.map((item) => item.id));
+      }}
+    />
   );
 }
 

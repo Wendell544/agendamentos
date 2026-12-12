@@ -13,3 +13,20 @@ export function cn(...inputs: ClassValue[]) {
 export function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
+
+/**
+ * Transforma um texto em endereço amigável (slug).
+ * Ex.: "Corte & Barba Clássica" → "corte-barba-classica"
+ */
+export function slugify(value: string, maxLength = 80): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, maxLength)
+    .replace(/-+$/g, "");
+}
+
+export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

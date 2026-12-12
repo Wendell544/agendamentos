@@ -55,7 +55,7 @@ export function hasActiveFilters(filters: CatalogFilters): boolean {
 export function normalizeSearch(text: string): string {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
 
